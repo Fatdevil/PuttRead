@@ -9,6 +9,18 @@ PuttRead är en mobilapp som hjälper golfare att läsa greener genom att mäta 
 2. Kör `npm install` för att installera alla beroenden.
 3. Kör `npm run start` för att starta Expo, och välj iOS eller Android.
 
+## Measurement Alignment Rule (MVP)
+För MVP-versionen gäller en strikt regel för hur telefonen placeras under mätning:
+
+* Alla mätpunkter ska placeras på en **rak referenslinje** mellan bollen och hålet.
+* Telefonen måste ligga platt med **skärmen uppåt**, och **övre kanten (top edge) måste peka rakt mot hålet**.
+
+Detta gör att:
+* **Pitch** representerar uppför/nedför längs med puttlinjen.
+* **Roll** representerar sidolutningen som skapar break.
+
+*Användaren ska inte rotera telefonen fritt eller försöka följa en gissad kurvad puttlinje.* Vid långa puttar med kraftig sidolutning kommer appen att visa en varning om att läsningen är ungefärlig. Avancerad kurvad/korridor-scanning kommer i en senare version.
+
 ## Core Calculation Model (V1)
 Appen använder telefonens inbyggda DeviceMotion/Accelerometer för att matematiskt beräkna lutningen på greenen. Kärnlogiken ligger helt frikopplad från UI:t i `src/core`.
 

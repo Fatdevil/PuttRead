@@ -51,7 +51,14 @@ export default function NewScanScreen() {
     if (greenSpeed === 'slow') stimp = 8;
     if (greenSpeed === 'fast') stimp = 12;
 
-    Alert.alert('Scan Session Created', `Length: ${length}m\nMode: ${scanMode}\nStimp: ${stimp}\n\n(Measurement flow comes in Sprint 3)`);
+    router.push({
+      pathname: '/measurement',
+      params: {
+        puttLengthMeters: length.toString(),
+        scanMode,
+        stimpValue: stimp.toString()
+      }
+    });
   };
 
   return (

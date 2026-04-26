@@ -65,10 +65,9 @@ export default function HomeScreen() {
           variant="secondary" 
         />
         <Button 
-          title="Scan History (Coming Soon)" 
-          onPress={() => {}} 
+          title="Scan History" 
+          onPress={() => router.push('/history')} 
           variant="outline"
-          disabled
         />
         <Button 
           title="Sensor Spike (Test)" 

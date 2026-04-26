@@ -1,50 +1,31 @@
-# Welcome to your Expo app 👋
+# PuttRead
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+PuttRead är en mobilapp som hjälper golfare att läsa greener genom att mäta lutning med telefonens inbyggda sensorer.
 
-## Get started
+**Detta projekt är en MVP-version ("Boring but accurate first").**
 
-1. Install dependencies
+## Setup
+1. Klona/öppna projektet.
+2. Kör `npm install` för att installera alla beroenden.
+3. Kör `npm run start` för att starta Expo, och välj iOS eller Android.
 
-   ```bash
-   npm install
-   ```
+## Core Calculation Model (V1)
+Appen använder telefonens inbyggda DeviceMotion/Accelerometer för att matematiskt beräkna lutningen på greenen. Kärnlogiken ligger helt frikopplad från UI:t i `src/core`.
 
-2. Start the app
+1. **Kalibrering (Case Offset)**: 
+   Telefoner och skal är sällan helt platta på baksidan (kamerabumps etc). Genom att mäta en yta (Reading A), rotera telefonen 180 grader och mäta samma yta igen (Reading B), kan appen isolera den systematiska lutningen som kommer från själva telefonen. 
+   `offset = (readingA + readingB) / 2`
 
-   ```bash
-   npx expo start
-   ```
+2. **Slope (%)**:
+   Vinkeln i grader (pitch/roll) från sensorn räknas om till klassisk green-lutning i procent:
+   `slopePercent = Math.tan(angleRadians) * 100`
 
-In the output, you'll find options to open the app in a
+3. **Break Direction**:
+   Räknas ut baserat på om den normaliserade sido-lutningen är positiv eller negativ (Right-to-Left eller Left-to-Right).
 
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
+4. **Aim Point Approximation**:
+   En enklare empirisk formel används i V1 för att uppskatta hur mycket bollen faller baserat på puttlängd, sido-lutning och green speed (stimp).
+   `aimPointCm = puttLengthMeters * abs(sideSlopePercent) * stimpFactor * 5.0`
 
-You can start developing by editing the files inside the **app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
-
-## Get a fresh project
-
-When you're ready, run:
-
-```bash
-npm run reset-project
-```
-
-This command will move the starter code to the **app-example** directory and create a blank **app** directory where you can start developing.
-
-## Learn more
-
-To learn more about developing your project with Expo, look at the following resources:
-
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
-
-## Join the community
-
-Join our community of developers creating universal apps.
-
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+5. **Stability Detection**:
+   Innan ett mätvärde accepteras analyseras en buffer av sensordata. Om skillnaden mellan max och min pitch/roll överstiger 0.5 grader under ett 1.5-sekundersfönster bedöms telefonen vara instabil ("wobbling"), och systemet väntar tills den ligger helt stilla.
